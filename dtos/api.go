@@ -1,5 +1,7 @@
 package dtos
 
+import "encoding/json"
+
 // Example 1:
 // {
 //  "status": "error",
@@ -34,6 +36,13 @@ type APIResponse struct {
 	Errors     []APIError  `json:"errors,omitempty"`     // List of errors, optional
 	Meta       any         `json:"meta,omitempty"`       // Metadata, optional
 	Pagination *Pagination `json:"pagination,omitempty"` // Pagination details, optiona w
+
+	// Keys ce-nats (CE-Ext-Nats) puts beside data. They are kept as raw JSON so a
+	// proxy that decodes a reply into APIResponse and encodes it again passes them
+	// on unchanged.
+	ActionResults         json.RawMessage `json:"actionResults,omitempty"`         // results of the actions a patch called
+	Notices               json.RawMessage `json:"notices,omitempty"`               // notices about a write, e.g. LOOPBACK_MOVED
+	UserAccessUnavailable json.RawMessage `json:"userAccessUnavailable,omitempty"` // true when no access policy was readable
 }
 
 type Pagination struct {
@@ -46,4 +55,6 @@ type Pagination struct {
 type APIError struct {
 	Field   string `json:"field"`   // Field associated with the error (e.g., "id")
 	Message string `json:"message"` // Error message
+	// Path locates the failed item in the request, e.g. ["nodes", 1] (ce-nats bulk errors).
+	Path []any `json:"path,omitempty"`
 }
