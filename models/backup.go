@@ -20,6 +20,9 @@ type Backup struct {
 	Tier      string                   `json:"tier,omitempty"`
 	// Components is set only on a custom-tier backup.
 	Components []string `json:"components,omitempty" gorm:"serializer:json"`
+	// FirmwareVersion is the device firmware the backup was taken on; empty
+	// when it was not recorded.
+	FirmwareVersion string `json:"firmwareVersion,omitempty"`
 }
 
 func (b *Backup) BeforeCreate(tx *gorm.DB) (err error) {
