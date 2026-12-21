@@ -57,4 +57,6 @@ type APIError struct {
 	Message string `json:"message"` // Error message
 	// Path locates the failed item in the request, e.g. ["nodes", 1] (ce-nats bulk errors).
 	Path []any `json:"path,omitempty"`
+	// ErrorCode says what kind of failure it was, e.g. "PLACEMENT_REFUSED". Empty when ce-nats gives none.
+	ErrorCode string `json:"errorCode,omitempty"`
 }

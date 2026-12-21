@@ -7,13 +7,13 @@ import (
 )
 
 // A ce-nats reply decoded into APIResponse and encoded again keeps the keys it
-// puts beside data, and each error keeps its path.
+// puts beside data, and each error keeps its path and code.
 func TestAPIResponseRoundTripKeepsCENatsKeys(t *testing.T) {
 	in := []byte(`{"status":"success","code":201,"data":{"uid":100009},` +
 		`"actionResults":[{"name":"set","result":[{"name":"out","value":10}]}],` +
 		`"notices":[{"code":"LOOPBACK_MOVED","message":"moved","uid":7}],` +
 		`"userAccessUnavailable":true,` +
-		`"errors":[{"field":"","message":"Invalid component type","path":["nodes",1]}]}`)
+		`"errors":[{"field":"","message":"Invalid component type","errorCode":"NOT_FOUND","path":["nodes",1]}]}`)
 
 	var resp APIResponse
 	dec := json.NewDecoder(bytes.NewReader(in))
@@ -45,6 +45,9 @@ func TestAPIResponseRoundTripKeepsCENatsKeys(t *testing.T) {
 	path, _ := errs[0].(map[string]any)["path"].([]any)
 	if len(path) != 2 || path[0] != "nodes" || path[1] != float64(1) {
 		t.Errorf("path = %v", path)
+	}
+	if code := errs[0].(map[string]any)["errorCode"]; code != "NOT_FOUND" {
+		t.Errorf("errorCode = %v", code)
 	}
 }
 
